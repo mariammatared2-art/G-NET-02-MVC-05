@@ -1,4 +1,5 @@
-﻿using GymManagementSystem.BLL.services.Interfaces;
+﻿using AutoMapper;
+using GymManagementSystem.BLL.services.Interfaces;
 using GymManagementSystem.BLL.ViewModels.MemberViewModels;
 using GymManagementSystem.DAL.Data.Models;
 using GymManagementSystem.DAL.Repositories.Interfaces;
@@ -19,10 +20,12 @@ namespace GymManagementSystem.BLL.services.Classes
         private readonly IGenericRepository<Booking> _bookingRepo;
         private readonly IUnitOfWork unitOfWork;
         private IUnitOfWork _unitOfWork;
+        private readonly IMapper _mapper;
 
-        public MemberService(IUnitOfWork unitOfWork)
+        public MemberService(IUnitOfWork unitOfWork, IMapper mapper)
         {
             _unitOfWork = unitOfWork;
+            _mapper = mapper;
         }
 
         public async Task<bool> CreateMemberAsync(CreateMemberViewModel model, CancellationToken ct = default)
@@ -32,29 +35,30 @@ namespace GymManagementSystem.BLL.services.Classes
             var PhoneExists = await repo.AnyAsync(m => m.Phone == model.Phone, ct);
             if (EmailExists || PhoneExists)
                 return false;
-            var member = new Member
-            {
-                Name = model.Name,
-                Email = model.Email,
-                Phone = model.Phone,
-                Address = new Address
-                {
-                    BuildingNumber = model.BuildingNumber,
-                    City = model.City,
-                    Street = model.Street
-                },
-                DateOfBirth = model.DateOfBirth,
-                Gender = model.Gender,
-                HealthRecord = new HealthRecord
-                {
-                    Height = model.HealthRecordViewModel.Height,
-                    Weight = model.HealthRecordViewModel.Weight,
-                    BloodType = model.HealthRecordViewModel.BloodType,
-                    Note = model.HealthRecordViewModel.Note
+            var member = _mapper.Map<CreateMemberViewModel, Member>(model);
+            //    new Member
+            //{
+            //    Name = model.Name,
+            //    Email = model.Email,
+            //    Phone = model.Phone,
+            //    Address = new Address
+            //    {
+            //        BuildingNumber = model.BuildingNumber,
+            //        City = model.City,
+            //        Street = model.Street
+            //    },
+            //    DateOfBirth = model.DateOfBirth,
+            //    Gender = model.Gender,
+            //    HealthRecord = new HealthRecord
+            //    {
+            //        Height = model.HealthRecordViewModel.Height,
+            //        Weight = model.HealthRecordViewModel.Weight,
+            //        BloodType = model.HealthRecordViewModel.BloodType,
+            //        Note = model.HealthRecordViewModel.Note
 
 
 
-                }
+            //    }
 
             };
            repo.AddAsync(member);
@@ -73,15 +77,7 @@ namespace GymManagementSystem.BLL.services.Classes
 
             if (!members.Any())
                 return [];
-            var memberViewModels = members.Select(M => new MemberViewModel
-            {
-                Id = M.Id,
-                Name = M.Name,
-                Email = M.Email,
-                Phone = M.Phone,
-                Photo = M.Photo,
-                Gender = M.Gender
-            });
+            var memberViewModels = _mapper.Map< IEnumerable<MemberViewModel>>(members);
             return memberViewModels;
 
         }
@@ -91,16 +87,9 @@ namespace GymManagementSystem.BLL.services.Classes
             var member = await _unitOfWork.GetRepository<Member>().GetByIdAsync(memberId, ct);
             if (member == null)
                 return null;
-            var memberViewModel = new MemberViewModel
-            {
-                Name = member.Name,
-                Email = member.Email,
-                Phone = member.Phone,
-                Photo = member.Photo,
-                Gender = member.Gender,
-                Address = $"{member.Address.BuildingNumber}, {member.Address.Street}, {member.Address.City}",
-                DateOfBirth = member.DateOfBirth.ToShortDateString()
-            };
+
+            var memberViewModel = _mapper.Map< MemberViewModel>(member);
+
             var membership = await _unitOfWork.GetRepository<Membership>().FirstOrDefaultAsync(M => M.MemberId == memberId && M.EndDate > DateTime.Now, ct: ct);
             if(membership != null)
             {
@@ -117,13 +106,7 @@ namespace GymManagementSystem.BLL.services.Classes
             var healthRecord = await _unitOfWork.GetRepository<HealthRecord>().FirstOrDefaultAsync(H => H.MemberId == memberId, false, ct);
             if (healthRecord == null)
                 return null;
-            return new HealthRecordViewModel
-            {
-                Height = healthRecord.Height,
-                Weight = healthRecord.Weight,
-                BloodType = healthRecord.BloodType,
-                Note = healthRecord.Note
-            };
+            return _mapper.Map<HealthRecordViewModel>(healthRecord);
         }
 
         public async Task<MemberToUpdateViewModel?> GetMemberToUpdateAsync(int memberId, CancellationToken ct = default)
@@ -131,16 +114,7 @@ namespace GymManagementSystem.BLL.services.Classes
             var member = await _unitOfWork.GetRepository<Member>().GetByIdAsync(memberId, ct);
             if (member == null)
                 return null;
-            return new MemberToUpdateViewModel
-            {
-                Name = member.Name,
-                Email = member.Email,
-                Phone = member.Phone,
-                BuildingNumber = member.Address.BuildingNumber,
-                City = member.Address.City,
-                Street = member.Address.Street,
-                Photo = member.Photo
-            };
+            return _mapper.Map<MemberToUpdateViewModel>(member);
         }
          
         public async Task<bool> RemoveMemberAsync(int memberId, CancellationToken ct = default)

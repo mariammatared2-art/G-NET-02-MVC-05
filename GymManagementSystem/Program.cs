@@ -4,11 +4,17 @@ using GymManagementSystem.DAL.Repositories;
 using GymManagementSystem.DAL.Repositories.Interfaces;
 using GymManagementSystem.BLL.services.Interfaces;
 using GymManagementSystem.BLL.services.Classes;
+using AutoMapper;
+using GymManagementSystem.BLL.Helpers;
+using GymManagementSystem.DAL.Data.DataSeed;
+using System.Threading.Tasks;
+using GymManagementSystem.PL;
+
 namespace GymManagementSystem.DAL.Repositories.Classes
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             #region Project
             var builder = WebApplication.CreateBuilder(args);
@@ -20,6 +26,7 @@ namespace GymManagementSystem.DAL.Repositories.Classes
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             builder.Services.AddScoped<IMemberService, MemberService>();
             builder.Services.AddScoped<ISessionService, SessionService>();
+            builder.Services.AddAutoMapper(M=>M.AddProfile(new MappingProfile()));
             builder.Services.AddDbContext<GymDbContext>(Options =>
             {
                 Options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
@@ -28,6 +35,7 @@ namespace GymManagementSystem.DAL.Repositories.Classes
 
 
             var app = builder.Build();
+             app.MigrateAndSeedAsync();
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {

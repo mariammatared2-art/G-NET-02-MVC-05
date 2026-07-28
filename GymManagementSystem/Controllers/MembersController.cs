@@ -136,7 +136,7 @@ namespace GymManagementSystem.PL.Controllers
                 TempData["ErrorMessage"] = "Member not found.";
                 return RedirectToAction(nameof(Index));
             }
-            return View(member)
+            return View(member);
             
         }
         // Post BaseUrl/Members/DeleteConfirmation/{Id}

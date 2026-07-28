@@ -128,6 +128,26 @@ public class TrainerService : ITrainerService
         return result > 0;
 
     }
+
+    public Task<bool> CreateTrainerAsync(GymManagementSystem.PL.Controllers.CreateTrainerViewModel model, CancellationToken ct)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<string?> GetAllTrainersAsync(CancellationToken ct)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task<bool> GetTrainerAsync(int id, CancellationToken ct)
+    {
+        throw new NotImplementedException();
+    }
+
+    Task<string?> ITrainerService.GetTrainerToUpdateAsync(int id, CancellationToken ct)
+    {
+        throw new NotImplementedException();
+    }
 }
 
 public interface ITrainerService

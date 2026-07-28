@@ -19,15 +19,31 @@ namespace GymManagementSystem.BLL.services.Classes
         private readonly IGenericRepository<Plan> _planRepo;
         private readonly IGenericRepository<Membership> _membershipRepo;
         private readonly IUnitOfWork _unitOfWork;
-        
+        private int planId;
+        private object id;
 
         public PlanService(IUnitOfWork unitOfWork)
         {
            _unitOfWork = unitOfWork;
           
         }
+        public async Task<bool> ToggleActivationAsync(int planId, CancellationToken ct)
+        {
+            var plan = await _unitOfWork.GetRepository<Plan>().GetByIdAsync(planId, ct);
+            if (plan is null) return false;
 
-        public async Task<IEnumerable<PlanViewModel>> GetAllPlansAsync(CancellationToken ct)
+            if (plan.IsActive && await HasActiveMembershipsAsync(planId, ct))
+                return false;
+
+            plan.IsActive = !plan.IsActive;
+            plan.UpdatedAt = DateTime.Now;
+            _unitOfWork.GetRepository<Plan>().UpdateAsync(plan);
+            var result = await _unitOfWork.SaveChangesAsync(ct);
+            return result > 0;
+        }
+        #region Helper Methods
+
+       public async Task<IEnumerable<PlanViewModel>> GetAllPlansAsync(CancellationToken ct)
         {
             var plans = await _unitOfWork.GetRepository<Plan>().GetALLAsync(ct);
             var plansViewModel = plans.Select(p => new PlanViewModel()
@@ -41,19 +57,6 @@ namespace GymManagementSystem.BLL.services.Classes
             });
 
             return plansViewModel;
-        }
-        public async Task<UpdatePlanViewModel?> GetPlanToUpdateAsync(int planId, CancellationToken ct = default)
-        {
-            var plan = await _unitOfWork.GetRepository<Plan>().GetByIdAsync(planId, ct);
-            if(plan is null|| !plan.IsActive) return null;
-            if(await HasActiveMembershipsAsync(planId, ct)) return null;
-            return new UpdatePlanViewModel()
-            {
-                PlanName = plan.Name,
-                Description = plan.Description,
-                DurationDays = plan.DurationDays,
-                Price = plan.Price
-            };
         }
 
         public async Task<PlanViewModel?> GetPlanByIdAsync(int planId, CancellationToken ct)
@@ -70,24 +73,21 @@ namespace GymManagementSystem.BLL.services.Classes
             };
         }
 
-       
-
-        public async Task<bool> ToggleActivationAsync(int planId, CancellationToken ct)
+        public async Task<UpdatePlanViewModel?> GetPlanToUpdateAsync(int planId, CancellationToken ct)
         {
             var plan = await _unitOfWork.GetRepository<Plan>().GetByIdAsync(planId, ct);
-            if (plan is null) return false;
-
-            if (plan.IsActive && await HasActiveMembershipsAsync(planId, ct))
-                return false;
-
-            plan.IsActive = !plan.IsActive;
-            plan.UpdatedAt = DateTime.Now;
-            _unitOfWork.GetRepository<Plan>().UpdateAsync(plan);
-            var result = await _unitOfWork.SaveChangesAsync(ct);
-            return result > 0;
+            if (plan is null || !plan.IsActive) return null;
+            if (await HasActiveMembershipsAsync(planId, ct)) return null;
+            return new UpdatePlanViewModel()
+            {
+                PlanName = plan.Name,
+                Description = plan.Description,
+                DurationDays = plan.DurationDays,
+                Price = plan.Price
+            };
         }
 
-        public async Task<bool> UpdatePlanAsync(int id, UpdatePlanViewModel model, CancellationToken ct)
+        public async Task<bool> UpdatePlanAsync(int planId, UpdatePlanViewModel model, CancellationToken ct = default)
         {
             var plan = await _unitOfWork.GetRepository<Plan>().GetByIdAsync(id, ct);
             if (plan is null) return false;
@@ -102,9 +102,8 @@ namespace GymManagementSystem.BLL.services.Classes
             var result = await _unitOfWork.SaveChangesAsync(ct);
             return result > 0;
         }
-        #region Helper Methods
 
-        private async Task<bool> HasActiveMembershipsAsync(int planId, CancellationToken ct)
+        private async Task<bool> HasActiveMembershipsAsync(object id, CancellationToken ct)
         {
             return await _unitOfWork.GetRepository<Membership>().AnyAsync(m => m.PlanId == planId && m.EndDate > DateTime.Now, ct: ct);
         }

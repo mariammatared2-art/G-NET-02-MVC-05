@@ -32,5 +32,13 @@ namespace GymManagementSystem.DAL.Repositories.Classes
            return await _dbContext.Bookings.CountAsync(B => B.SessionId == sessionId, ct);
            
         }
+
+        public async Task<Session?> GetSessionWithTrainerAndCategoryAsync(int sessionId, CancellationToken ct = default)
+        {
+            return await _dbContext.Sessions.AsNoTracking().Include(S => S.Category).Include(S => S.Trainer).FirstOrDefaultAsync(S => S.Id == sessionId, ct);
+                .Include(S => S.Category)
+                .Include(S => S.Trainer)
+                .FirstOrDefaultAsync(S => S.Id == sessionId, ct);
+        }
     }
 }

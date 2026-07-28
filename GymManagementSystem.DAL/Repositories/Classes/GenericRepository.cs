@@ -58,5 +58,25 @@ namespace GymManagementSystem.DAL.Repositories.Classes
             var result = tracking ? await _dbSet.FirstOrDefaultAsync(predicate, ct) : await _dbSet.AsNoTracking().FirstOrDefaultAsync(predicate, ct);
             return result;
         }
+
+        public void UpdateAsync(T entity, CancellationToken ct)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void DeleteAsync(T entity, CancellationToken ct)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<IEnumerable<Plan>> GetALLAsync(CancellationToken ct)
+        {
+            throw new NotImplementedException();
+        }
+
+        public void UpdateAsync(Plan plan)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

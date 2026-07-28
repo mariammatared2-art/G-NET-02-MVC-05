@@ -6,6 +6,7 @@ using System.Threading;
 using System.Collections.Generic;
 using GymManagementSystem.PL.Controllers;
 
+
 namespace GymManagementSystem.PL.Controllers
 {
     public class TrainersController : Controller
@@ -14,17 +15,27 @@ namespace GymManagementSystem.PL.Controllers
 
         public TrainersController(ITrainerService trainerService)
         {
-            _trainerService = trainerService;
+           _trainerService = trainerService;
         }
+
         public async Task<IActionResult> Index(CancellationToken ct)
-            => View(await _trainerService.GetAllTrainersAsync(ct));
+        {
+            return View(await _trainerService.GetAllTrainersAsync(ct));
+        }
+
         [HttpGet]
         public IActionResult Create()
         {
             return View();
         }
+
+        public ITrainerService Get_trainerService()
+        {
+            return _trainerService;
+        }
+
         [HttpPost]
-        public async Task<IActionResult> Create(.CreateTrainerViewModel model, CancellationToken ct)
+        public async Task<IActionResult> Create(CreateTrainerViewModel model, ITrainerService _trainerService, CancellationToken ct)
         {
             if (!ModelState.IsValid)
                 return View(model);
@@ -79,7 +90,7 @@ namespace GymManagementSystem.PL.Controllers
         [HttpPost]
         public async Task<IActionResult> DetailConfirmed(int id, CancellationToken ct)
         {
-            var trainer = await _trainerService(id, ct);
+            var trainer = await _trainerService.GetTrainerAsync(id, ct);
             if (trainer == null)
             {
                 TempData["ErrorMessage"] = "Trainer not found.";
@@ -87,5 +98,7 @@ namespace GymManagementSystem.PL.Controllers
             }
             return View(trainer);
         }
+
+        
     }
 }

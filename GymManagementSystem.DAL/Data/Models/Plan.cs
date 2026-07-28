@@ -1,4 +1,6 @@
-﻿namespace GymManagementSystem.DAL.Data.Models
+﻿using GymManagementSystem.DAL.Data.Models.Enums;
+
+namespace GymManagementSystem.DAL.Data.Models
 {
     public class Plan: BaseEntity
     {
@@ -11,6 +13,10 @@
         #region RelationShips
         public ICollection<Membership> Memberships { get; set; } = default!;
         public DateTime CreateAt { get; set; }
+        public string Email { get; set; }
+        public string Phone { get; set; }
+        public string Photo { get; set; }
+        public Gender Gender { get; set; }
         #endregion
     }
 }
